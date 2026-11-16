@@ -1,6 +1,6 @@
 # dot-file
 
-个人 dotfiles 仓库，集中管理 **pi 编码代理**（扩展与技能）、**Neovim**、**WezTerm** 的配置，便于在多台机器之间同步、备份与回滚。
+个人 dotfiles 仓库，集中管理**Neovim**、**WezTerm** 的配置，便于在多台机器之间同步、备份与回滚。
 
 ## 效果展示
 
@@ -26,80 +26,7 @@ git clone <your-remote-url> \path\to\dot-file
 cd \path\to\dot-file
 ```
 
-### 2. 链接 pi 扩展目录
-
-pi 会在启动时扫描 `~/.pi/agent/extensions/` 下的每个子目录并加载其扩展。将本仓库 `pi/extensions` 链接过去即可让所有扩展一次生效。
-
-#### macOS / Linux
-
-```bash
-mkdir -p ~/.pi/agent
-[ -e ~/.pi/agent/extensions ] && mv ~/.pi/agent/extensions ~/.pi/agent/extensions.backup.$(date +%s)
-ln -s /path/to/dot-file/pi/extensions ~/.pi/agent/extensions
-```
-
-#### Windows
-
-> ⚠️ Windows 创建符号链接需要**管理员权限**，或在「设置 → 系统 → 开发者选项」中开启 **开发者模式**。推荐使用 PowerShell（以管理员身份运行）。
-
-```powershell
-$src = "\path\to\dot-file\pi\extensions"
-$dst = "$env:USERPROFILE\.pi\agent\extensions"
-New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
-if (Test-Path $dst) { Rename-Item $dst "$dst.backup.$(Get-Date -UFormat %s)" }
-New-Item -ItemType SymbolicLink -Path $dst -Target $src
-```
-
-CMD（管理员）等价写法：
-
-```cmd
-mklink /D "%USERPROFILE%\.pi\agent\extensions" "\path\to\dot-file\pi\extensions"
-```
-
-#### 安装扩展依赖
-
-`filechanges` 与 `web-fetch` 依赖 npm 包（如 `diff`、`@mozilla/readability`、`linkedom`、`turndown`、`unpdf`），`node_modules` 已被 `.gitignore`，需要在各自目录里跑一次 `npm install`：
-
-```bash
-cd pi/extensions/filechanges && npm install
-cd ../web-fetch && npm install
-```
-
-其余扩展（`pi-notify`、`pi-system-prompt`、`prompt-history`、`web-search`）纯 TypeScript，无外部依赖，链接完就能用。
-
-完成后在 pi 中执行 `/reload`（或重启会话）生效。
-
-### 3. 链接 pi 技能目录
-
-pi 在 `~/.pi/agent/skills/` 下加载技能，每个子目录一个 `SKILL.md`。将本仓库 `pi/skills` 链接过去：
-
-#### macOS / Linux
-
-```bash
-[ -e ~/.pi/agent/skills ] && mv ~/.pi/agent/skills ~/.pi/agent/skills.backup.$(date +%s)
-ln -s /path/to/dot-file/pi/skills ~/.pi/agent/skills
-```
-
-#### Windows
-
-PowerShell（管理员）：
-
-```powershell
-$src = "\path\to\dot-file\pi\skills"
-$dst = "$env:USERPROFILE\.pi\agent\skills"
-if (Test-Path $dst) { Rename-Item $dst "$dst.backup.$(Get-Date -UFormat %s)" }
-New-Item -ItemType SymbolicLink -Path $dst -Target $src
-```
-
-CMD（管理员）：
-
-```cmd
-mklink /D "%USERPROFILE%\.pi\agent\skills" "\path\to\dot-file\pi\skills"
-```
-
-技能目录会被 pi 自动扫描，按 `SKILL.md` 中的 `description` 匹配任务时自动加载，或由用户显式触发（如 `$committing-changes`）。
-
-### 4. 链接 Neovim 配置
+### 2. 链接 Neovim 配置
 
 #### macOS / Linux
 
@@ -132,7 +59,7 @@ mklink /D "%LOCALAPPDATA%\nvim" "\path\to\dot-file\nvim"
 
 首次启动 `nvim` 时 lazy.nvim 会自动安装插件，等待安装完成即可。C#（.NET）相关扩展仅在检测到系统存在 `dotnet` 命令时才加载，未装 .NET SDK 的机器会静默跳过。`lazy-lock.json`、`lazyvim.json` 各机各异，已在 `nvim/.gitignore` 中忽略，不随仓库同步。
 
-### 5. 链接 WezTerm 配置
+### 2. 链接 WezTerm 配置
 
 #### macOS / Linux
 
@@ -167,7 +94,7 @@ mklink /D "%USERPROFILE%\.config\wezterm" "path\to\dot-file\wezterm"
 
 重启 WezTerm 或按 `Ctrl+Shift+R` 重新加载配置。
 
-### 6. WezTerm 本机覆盖（每台设备独有的设置）
+### 3. WezTerm 本机覆盖（每台设备独有的设置）
 
 字号、WSL distro 这种“每台机器最优值不一样”的字段，通过 `wezterm/local.lua` 覆盖（`wezterm/utils/local_config.lua` 会尝试加载它，缺失时静默跳过）。该文件已被 `.gitignore`，不会同步到其他设备。
 
@@ -206,4 +133,4 @@ git log --oneline -20
 git revert <commit>
 ```
 
-由于系统目录是软链接，`git` 操作结果立刻对 pi 扩展 / 技能、Neovim、WezTerm 生效，无需重新安装。如果 `pi/extensions/filechanges` 或 `pi/extensions/web-fetch` 的 `package.json` 有变动，记得再跑一次 `npm install`。
+由于系统目录是软链接，`git` 操作结果立刻对 Neovim、WezTerm 生效，无需重新安装。
