@@ -7,14 +7,9 @@
  */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { basename } from "node:path";
-import {
-	PI_GUARD_CONFIRMATION_REQUIRED_EVENT,
-	type PiGuardConfirmationRequiredPayload,
-} from "../pi-guard/index.ts";
 
 const MAX_TITLE = 80;
 const MAX_BODY = 200;
-const PERMISSION_REQUIRED_BODY = "需要你授予权限";
 
 /** 去除会破坏 OSC 序列的控制字符，折叠空白，并截断。 */
 function sanitize(text: string, max: number): string {
@@ -63,20 +58,5 @@ export default function (pi: ExtensionAPI) {
 
 		notify(ctx.cwd, lastText);
 		lastText = undefined;
-	});
-
-	pi.on("tool_call", (event, ctx) => {
-		if (ctx.mode !== "tui" || event.toolName !== "ask_user_question") return;
-
-		const questions = (event.input as { questions?: { question?: string }[] })?.questions;
-		const first = Array.isArray(questions) ? questions[0]?.question : undefined;
-		const body = first ? `需要你回答：${first}` : "需要你回答问题";
-		notify(ctx.cwd, body);
-	});
-
-	pi.events.on(PI_GUARD_CONFIRMATION_REQUIRED_EVENT, (data) => {
-		if (!isTuiGuardConfirmationRequest(data)) return;
-
-		notify(data.cwd, PERMISSION_REQUIRED_BODY);
 	});
 }
