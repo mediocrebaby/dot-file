@@ -1,0 +1,19 @@
+{
+  "groups": [
+    {
+      "topic": "修复登录状态过期判断及回归测试",
+      "message": "fix(auth): 修复登录状态过期判断",
+      "files": [
+        "src/auth.py",
+        "tests/test_auth.py"
+      ]
+    },
+    {
+      "topic": "补充本地运行说明",
+      "message": "docs(readme): 补充本地运行步骤",
+      "files": [
+        "README.md"
+      ]
+    }
+  ]
+}
